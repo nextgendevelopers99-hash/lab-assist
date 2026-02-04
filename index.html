@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Lab-Assist</title>
+    <style>
+        :root { --primary: #084A7A; --secondary: #3ecf8e; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f9f9f9; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; color: #333; }
+        .card { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%; }
+        .logo { font-size: 28px; font-weight: bold; color: var(---primary); margin-bottom: 10px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid var(---primary); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .btn { display: block; padding: 12px; margin-top: 15px; border-radius: 6px; text-decoration: none; font-weight: bold; transition: 0.3s; }
+        .btn-android { background: var(---secondary); color: white; }
+        .btn-desktop { background: var(---primary); color: white; }
+        .hidden { display: none; }
+        p { line-height: 1.5; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="logo">Lab-Assist</div>
+    
+    <div id="redirecting-ui">
+        <div class="loader"></div>
+        <p>Opening Lab-Assist...</p>
+    </div>
+
+    <div id="fallback-ui" class="hidden">
+        <h3>App not opening?</h3>
+        <p>If you don't have the app installed, download the version for your device below:</p>
+        
+        <a href="downloads/lab-assist-latest.apk" class="btn btn-android">Download for Android</a>
+        <a href="downloads/lab-assist-windows.zip" class="btn btn-desktop">Download for Windows</a>
+        
+        <p style="font-size: 12px; margin-top: 20px;">Once installed, click the invite link in your email again.</p>
+    </div>
+</div>
+
+<script>
+    // 1. Extract token from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+
+    if (token) {
+        // 2. Define the Deep Link URLs
+        // Android Intent: tries to open app, if fails, stays on page
+        const androidIntent = `intent://invite?token=${token}#Intent;scheme=labassist;package=com.you.labassist;end`;
+        // Desktop Protocol: Requires registry entry on Windows
+        const desktopProtocol = `labassist://invite?token=${token}`;
+
+        // 3. Attempt Redirection
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        
+        if (isAndroid) {
+            window.location.href = androidIntent;
+        } else {
+            window.location.href = desktopProtocol;
+        }
+
+        // 4. Show Fallback UI after a short delay (if app didn't hijack the request)
+        setTimeout(() => {
+            document.getElementById('redirecting-ui').classList.add('hidden');
+            document.getElementById('fallback-ui').classList.remove('hidden');
+        }, 3000);
+
+    } else {
+        // No token? Just show download links immediately
+        document.getElementById('redirecting-ui').classList.add('hidden');
+        document.getElementById('fallback-ui').classList.remove('hidden');
+        document.querySelector('#fallback-ui h3').innerText = "Welcome to Lab-Assist";
+    }
+</script>
+
+</body>
+</html>
